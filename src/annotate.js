@@ -165,6 +165,27 @@ function defaults() {
 
 /* ---- Annotating ---- */
 
+const HAN_RUN = new RegExp(HAN.source + "+", "gu");
+
+// pinyin-pro on each run of Chinese characters by itself, with everything else
+// passed through a character at a time. On a whole line that mixes in other text
+// its word matching suffers (银行 in "他在银行工作 (at a bank)" came out yín xíng),
+// and words never cross Latin text or punctuation anyway.
+function readRuns(text, sandhi) {
+  const items = [];
+  const plain = (s) => {
+    for (const ch of s) items.push({ origin: ch, pinyin: "", isZh: false });
+  };
+  let at = 0;
+  for (const m of text.matchAll(HAN_RUN)) {
+    plain(text.slice(at, m.index));
+    items.push(...engine.pinyin(m[0], { type: "all", toneType: "symbol", toneSandhi: sandhi }));
+    at = m.index + m[0].length;
+  }
+  plain(text.slice(at));
+  return items;
+}
+
 // "symbol": zhōng, "num": zhong1, "none": zhong.
 export function annotate(text, settings = {}, fixes = defaults()) {
   if (!engine || !HAN.test(text)) return [{ text, py: null }];
@@ -172,7 +193,7 @@ export function annotate(text, settings = {}, fixes = defaults()) {
   let items;
   try {
     // Tone changes (一 and 不 before another tone) as spoken, unless asked for the dictionary's.
-    items = engine.pinyin(text, { type: "all", toneType: "symbol", toneSandhi: settings.sandhi !== false });
+    items = readRuns(text, settings.sandhi !== false);
   } catch {
     return [{ text, py: null }];
   }
