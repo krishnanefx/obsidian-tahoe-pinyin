@@ -29,6 +29,8 @@ const DEFAULTS = {
   writeFormat: "braces", // Write pinyin into the note: "braces", "html" or "parens"
   spacing: "char", // pinyin by character (lǜ shī háng) or by word (lǜshī háng)
   sandhi: true, // 一 and 不 as spoken (yí gè, bú duì), or as in the dictionary (yī gè, bù duì)
+  charFont: "default", // Chinese characters in the system font, "kaiti" or "song"
+  charSize: "100", // Chinese characters at 100, 115, 130 or 150%
   tone: "symbol", // "symbol" zhōng · "num" zhong1 · "none" zhong
   colors: false, // tone colours
   toneColors: ["", "", "", "", ""], // your own colour for tones 1-4 and neutral; "" keeps the built-in one
@@ -433,7 +435,7 @@ export default class TahoePinyin extends Plugin {
     const off = { "--tahoe-pinyin-size": "" };
     for (let i = 1; i <= 5; i++) off[`--tahoe-pinyin-t${i}`] = "";
     for (const doc of this.docs) {
-      doc.body.classList.remove("tahoe-pinyin-colors", "tahoe-pinyin-hover");
+      doc.body.classList.remove("tahoe-pinyin-colors", "tahoe-pinyin-hover", "tahoe-pinyin-font-default", "tahoe-pinyin-font-kaiti", "tahoe-pinyin-font-song", "tahoe-pinyin-han-100", "tahoe-pinyin-han-115", "tahoe-pinyin-han-130", "tahoe-pinyin-han-150");
       doc.body.setCssProps(off);
     }
     this.refreshAll();
@@ -462,7 +464,7 @@ export default class TahoePinyin extends Plugin {
     await this.saveData(this.settings);
     this.applyLook();
     // Colours, practice mode and size are CSS only: nothing to redraw.
-    if (Object.keys(patch).some((k) => !["colors", "toneColors", "hover", "size"].includes(k))) this.refreshAll();
+    if (Object.keys(patch).some((k) => !["colors", "toneColors", "hover", "size", "charFont", "charSize"].includes(k))) this.refreshAll();
   }
 
   applyLook() {
@@ -471,9 +473,12 @@ export default class TahoePinyin extends Plugin {
     const props = { "--tahoe-pinyin-size": `${s.size / 100}em` };
     s.toneColors.forEach((c, i) => (props[`--tahoe-pinyin-t${i + 1}`] = c || ""));
     for (const doc of this.docs) {
-      doc.body.classList.toggle("tahoe-pinyin-colors", !!s.colors);
-      doc.body.classList.toggle("tahoe-pinyin-hover", !!s.hover);
-      doc.body.setCssProps(props);
+      const body = doc.body;
+      body.classList.toggle("tahoe-pinyin-colors", !!s.colors);
+      body.classList.toggle("tahoe-pinyin-hover", !!s.hover);
+      for (const f of ["default", "kaiti", "song"]) body.classList.toggle(`tahoe-pinyin-font-${f}`, s.charFont === f);
+      for (const z of ["100", "115", "130", "150"]) body.classList.toggle(`tahoe-pinyin-han-${z}`, String(s.charSize) === z);
+      body.setCssProps(props);
     }
   }
 
@@ -695,6 +700,17 @@ class PinyinSettings extends PluginSettingTab {
             },
           },
           { name: "Practice mode", desc: "Hide the pinyin until you point at a character, or tap it on a touch screen.", control: { type: "toggle", key: "hover" } },
+          {
+            name: "Character font",
+            desc: "For the Chinese characters only. Kaiti is the brush style of most textbooks. The fonts come with your system; where one isn't installed, the system font stays.",
+            aliases: ["kaiti", "楷体", "songti", "宋体", "typeface"],
+            control: { type: "dropdown", key: "charFont", options: { default: "System", kaiti: "Kaiti (楷体)", song: "Song (宋体)" } },
+          },
+          {
+            name: "Character size",
+            desc: "Make the Chinese characters larger than the text around them.",
+            control: { type: "dropdown", key: "charSize", options: { 100: "100%", 115: "115%", 130: "130%", 150: "150%" } },
+          },
           { name: "Size", desc: "Pinyin size, as a percentage of the text.", control: { type: "slider", key: "size", min: 30, max: 80, step: 5, displayFormat: (v) => `${v}%` } },
           { name: "Skip Japanese", desc: "Leave kanji alone in text that also has kana.", control: { type: "toggle", key: "skipJapanese" } },
           {

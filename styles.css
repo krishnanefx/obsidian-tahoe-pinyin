@@ -142,3 +142,104 @@ ruby.tahoe-pinyin > rt {
 .tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t5 {
   color: var(--tahoe-pinyin-t5);
 }
+
+/* Character font and size: faces that cover only Chinese characters, so Latin
+   text keeps the theme's font. Kaiti and Song are the textbook styles; Sans is
+   the system's own, used only to make characters larger. */
+@font-face {
+  font-family: "Tahoe Pinyin Kaiti 100";
+  src: local("STKaitiSC-Regular"), local("STKaitiTC-Regular"), local("STKaiti"), local("KaiTi"), local("Kaiti SC"), local("BiauKai"), local("DFKai-SB");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Kaiti 115";
+  src: local("STKaitiSC-Regular"), local("STKaitiTC-Regular"), local("STKaiti"), local("KaiTi"), local("Kaiti SC"), local("BiauKai"), local("DFKai-SB");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 115%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Kaiti 130";
+  src: local("STKaitiSC-Regular"), local("STKaitiTC-Regular"), local("STKaiti"), local("KaiTi"), local("Kaiti SC"), local("BiauKai"), local("DFKai-SB");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 130%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Kaiti 150";
+  src: local("STKaitiSC-Regular"), local("STKaitiTC-Regular"), local("STKaiti"), local("KaiTi"), local("Kaiti SC"), local("BiauKai"), local("DFKai-SB");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 150%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Song 100";
+  src: local("STSongti-SC-Regular"), local("STSongti-TC-Regular"), local("STSong"), local("SimSun"), local("Songti SC"), local("PMingLiU"), local("MingLiU");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Song 115";
+  src: local("STSongti-SC-Regular"), local("STSongti-TC-Regular"), local("STSong"), local("SimSun"), local("Songti SC"), local("PMingLiU"), local("MingLiU");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 115%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Song 130";
+  src: local("STSongti-SC-Regular"), local("STSongti-TC-Regular"), local("STSong"), local("SimSun"), local("Songti SC"), local("PMingLiU"), local("MingLiU");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 130%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Song 150";
+  src: local("STSongti-SC-Regular"), local("STSongti-TC-Regular"), local("STSong"), local("SimSun"), local("Songti SC"), local("PMingLiU"), local("MingLiU");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 150%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Sans 115";
+  src: local("PingFangSC-Regular"), local("PingFangTC-Regular"), local("HiraginoSansGB-W3"), local("Microsoft YaHei"), local("MicrosoftYaHei"), local("Noto Sans CJK SC"), local("NotoSansCJKsc-Regular"), local("Source Han Sans SC");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 115%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Sans 130";
+  src: local("PingFangSC-Regular"), local("PingFangTC-Regular"), local("HiraginoSansGB-W3"), local("Microsoft YaHei"), local("MicrosoftYaHei"), local("Noto Sans CJK SC"), local("NotoSansCJKsc-Regular"), local("Source Han Sans SC");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 130%;
+}
+@font-face {
+  font-family: "Tahoe Pinyin Sans 150";
+  src: local("PingFangSC-Regular"), local("PingFangTC-Regular"), local("HiraginoSansGB-W3"), local("Microsoft YaHei"), local("MicrosoftYaHei"), local("Noto Sans CJK SC"), local("NotoSansCJKsc-Regular"), local("Source Han Sans SC");
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3134F;
+  size-adjust: 150%;
+}
+body.tahoe-pinyin-font-kaiti.tahoe-pinyin-han-100 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Kaiti 100", var(--font-text);
+}
+body.tahoe-pinyin-font-kaiti.tahoe-pinyin-han-115 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Kaiti 115", var(--font-text);
+}
+body.tahoe-pinyin-font-kaiti.tahoe-pinyin-han-130 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Kaiti 130", var(--font-text);
+}
+body.tahoe-pinyin-font-kaiti.tahoe-pinyin-han-150 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Kaiti 150", var(--font-text);
+}
+body.tahoe-pinyin-font-song.tahoe-pinyin-han-100 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Song 100", var(--font-text);
+}
+body.tahoe-pinyin-font-song.tahoe-pinyin-han-115 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Song 115", var(--font-text);
+}
+body.tahoe-pinyin-font-song.tahoe-pinyin-han-130 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Song 130", var(--font-text);
+}
+body.tahoe-pinyin-font-song.tahoe-pinyin-han-150 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Song 150", var(--font-text);
+}
+body.tahoe-pinyin-font-default.tahoe-pinyin-han-115 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Sans 115", var(--font-text);
+}
+body.tahoe-pinyin-font-default.tahoe-pinyin-han-130 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Sans 130", var(--font-text);
+}
+body.tahoe-pinyin-font-default.tahoe-pinyin-han-150 :is(.markdown-rendered, .markdown-source-view .cm-content) {
+  font-family: "Tahoe Pinyin Sans 150", var(--font-text);
+}

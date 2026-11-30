@@ -10,6 +10,7 @@
 - **Zhuyin (bopomofo)** instead of pinyin, as used in Taiwan: ㄓㄨㄥ, with zhuyin's tone marks.
 - **By character or by word:** pinyin over each character (lǜ shī háng), or joined by word the way it's written (lǜshī háng, xī'ān).
 - **Tone changes:** 一 and 不 as spoken before another tone (yí gè, bú duì), or as in the dictionary (yī gè, bù duì).
+- **Textbook characters:** show the Chinese in Kaiti (楷体) or Song (宋体), and larger than the text around it, while everything else keeps your theme's font.
 - **Practice mode:** the pinyin stays hidden until you point at a character, or tap it on iPhone and iPad.
 - **Characters you know:** select characters and run **I know the selected characters** (or right-click), and their pinyin stops showing, so it appears only where you still need it. Edit the list in the settings.
 - **Fix a reading:** select a word, right-click and choose **Fix pinyin…** (or run **Fix pinyin for the selected word**). The correction applies wherever that word appears. Every correction is listed in the settings, where you can edit them, with tone marks or numbers (`lv4 shi1 hang2`).
