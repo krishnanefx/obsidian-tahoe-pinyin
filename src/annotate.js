@@ -253,6 +253,29 @@ export function withManual(text, settings, read) {
   return out;
 }
 
+// Text with its pinyin written in, for pasting where Tahoe Pinyin isn't: each run of
+// Chinese becomes {律师行|lǜ shī háng}, <ruby>律<rt>lǜ</rt>…</ruby> or 律师行 (lǜ shī háng).
+export function writeIn(pieces, format) {
+  const runs = [];
+  for (const p of pieces) {
+    const last = runs[runs.length - 1];
+    const zh = p.py !== null;
+    if (last && last.zh === zh) last.pieces.push(p);
+    else runs.push({ zh, pieces: [p] });
+  }
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return runs
+    .map((r) => {
+      const text = r.pieces.map((p) => p.text).join("");
+      if (!r.zh) return text;
+      const py = r.pieces.map((p) => p.py).join(" ");
+      if (format === "html") return "<ruby>" + r.pieces.map((p) => `${esc(p.text)}<rt>${esc(p.py)}</rt>`).join("") + "</ruby>";
+      if (format === "parens") return `${text} (${py})`;
+      return `{${text}|${py}}`;
+    })
+    .join("");
+}
+
 // The reading of a word as one string with tone marks, for the Fix pinyin box.
 export function readingOf(word, fixes = defaults()) {
   return annotate(word, { tone: "symbol" }, fixes)

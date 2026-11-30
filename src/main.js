@@ -17,7 +17,7 @@ import { MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, debounc
 import { ViewPlugin, Decoration } from "@codemirror/view";
 import { RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
-import { HAN, buildFixes, cachedAnnotator, findManual, loadEngine, parseCorrections, readingOf, toMarks, wanted, withManual } from "./annotate.js";
+import { HAN, annotate, buildFixes, cachedAnnotator, findManual, loadEngine, parseCorrections, readingOf, toMarks, wanted, withManual, writeIn } from "./annotate.js";
 
 const DEFAULTS = {
   enabled: true,
@@ -26,6 +26,7 @@ const DEFAULTS = {
   editor: true,
   script: "pinyin", // or "zhuyin" (bopomofo)
   manual: true, // {律师行|lǜ shī háng} in a note gives that reading
+  writeFormat: "braces", // Write pinyin into the note: "braces", "html" or "parens"
   tone: "symbol", // "symbol" zhōng · "num" zhong1 · "none" zhong
   colors: false, // tone colours
   toneColors: ["", "", "", "", ""], // your own colour for tones 1-4 and neutral; "" keeps the built-in one
@@ -278,6 +279,15 @@ export default class TahoePinyin extends Plugin {
       },
     });
     this.addCommand({
+      id: "write-in",
+      name: "Write pinyin into the selection",
+      editorCheckCallback: (checking, editor) => {
+        if (!wanted(editor.getSelection(), {})) return false;
+        if (!checking) this.writeInto(editor);
+        return true;
+      },
+    });
+    this.addCommand({
       id: "read-aloud",
       name: "Read aloud",
       checkCallback: (checking) => {
@@ -294,6 +304,7 @@ export default class TahoePinyin extends Plugin {
         const text = editor.getSelection();
         if (wanted(text, {})) {
           menu.addItem((item) => item.setTitle("Read aloud").setIcon("volume-2").onClick(() => this.speak(text)));
+          menu.addItem((item) => item.setTitle("Write pinyin into the note").setIcon("pencil-line").onClick(() => this.writeInto(editor)));
           menu.addItem((item) => item.setTitle("I know these characters").setIcon("check").onClick(() => this.markKnown(text, true)));
           if (hanOf(text).some((c) => this.knownSet().has(c))) menu.addItem((item) => item.setTitle("Show pinyin for these again").setIcon("undo-2").onClick(() => this.markKnown(text, false)));
         }
@@ -309,6 +320,14 @@ export default class TahoePinyin extends Plugin {
       synth.addEventListener("voiceschanged", listVoices);
       this.register(() => synth.removeEventListener("voiceschanged", listVoices));
     }
+  }
+
+  // The selection with its pinyin written in as text (every character's, known or not).
+  async writeInto(editor) {
+    await loadEngine();
+    const text = editor.getSelection();
+    const pieces = annotate(text, Object.assign({}, this.settings, { knownSet: null }), this.fixes);
+    editor.replaceSelection(writeIn(pieces, this.settings.writeFormat));
   }
 
   knownSet() {
@@ -660,6 +679,18 @@ class PinyinSettings extends PluginSettingTab {
             desc: "Write {律师行|lǜ shī háng} to give a word its reading right there, or {文字|-} for no pinyin. The braces hide, except on the line you're editing.",
             aliases: ["ruby", "manual", "syntax"],
             control: { type: "toggle", key: "manual" },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Write pinyin into notes",
+        items: [
+          {
+            name: "Format",
+            desc: "For Write pinyin into the selection (or right-click), which turns the pinyin into text in the note, so other apps show it too.",
+            aliases: ["insert", "export", "html", "ruby"],
+            control: { type: "dropdown", key: "writeFormat", options: { braces: "{律师行|lǜ shī háng}", html: "<ruby> (HTML)", parens: "律师行 (lǜ shī háng)" } },
           },
         ],
       },
