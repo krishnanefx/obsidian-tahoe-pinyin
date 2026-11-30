@@ -9,6 +9,7 @@
 - **Live Preview too.** The line you're typing on stays plain text, so your Chinese input method works as usual. The pinyin comes back when you move to another line.
 - **Tones your way:** marks (zhōng), numbers (zhong1) or none (zhong), and optional tone colors: first tone red, second orange, third green, fourth blue, neutral gray. Pick your own colors if you like.
 - **Zhuyin (bopomofo)** instead of pinyin, as used in Taiwan: ㄓㄨㄥ, with zhuyin's tone marks.
+- **Jyutping for Cantonese:** each character's Cantonese reading (香港 hoeng1 gong2), and Read aloud in a Cantonese voice.
 - **By character or by word:** pinyin over each character (lǜ shī háng), or joined by word the way it's written (lǜshī háng, xī'ān).
 - **Tone changes:** 一 and 不 as spoken before another tone (yí gè, bú duì), or as in the dictionary (yī gè, bù duì).
 - **Textbook characters:** show the Chinese in Kaiti (楷体) or Song (宋体), and larger than the text around it, while everything else keeps your theme's font.
@@ -33,7 +34,7 @@ It uses no desktop-only features, so it's made to work on iPhone and iPad as wel
 
 ## Coming from another pinyin plugin
 
-- **[Zhongwen Block](https://github.com/0918nobita/obsidian-zhongwen-block):** adds pinyin to text inside ` ```zh-cn ` code blocks, shown when you hover, and Jyutping for Cantonese in ` ```zh-hk ` blocks. Tahoe Pinyin needs no code blocks: it works on the Chinese anywhere in your notes, while you edit too. It doesn't do Jyutping.
+- **[Zhongwen Block](https://github.com/0918nobita/obsidian-zhongwen-block):** adds pinyin to text inside ` ```zh-cn ` code blocks, shown when you hover, and Jyutping for Cantonese in ` ```zh-hk ` blocks. Tahoe Pinyin needs no code blocks: it works on the Chinese anywhere in your notes, while you edit too, with Jyutping as well.
 - **[Big Characters](https://github.com/a-zasypalov/Obsidian-Big-Characters):** adds pinyin to text you wrap in its `<span>` markers or code blocks, and also does Japanese and Korean. Tahoe Pinyin needs no markers, and is for Chinese only.
 
 ## Feedback
@@ -71,7 +72,7 @@ Tahoe is a set of plugins and a theme that work on their own and fit together.
 
 ## License
 
-[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0), and [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Building from source
 

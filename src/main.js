@@ -17,14 +17,14 @@ import { MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, debounc
 import { ViewPlugin, Decoration } from "@codemirror/view";
 import { RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
-import { HAN, annotate, buildFixes, cachedAnnotator, findManual, loadEngine, parseCorrections, readingOf, toMarks, wanted, withManual, writeIn } from "./annotate.js";
+import { HAN, annotate, buildFixes, cachedAnnotator, findManual, loadEngine, loadJyutping, parseCorrections, readingOf, toMarks, wanted, withManual, writeIn } from "./annotate.js";
 
 const DEFAULTS = {
   enabled: true,
   where: "all", // "all" notes, or only notes with `pinyin: true`
   reading: true,
   editor: true,
-  script: "pinyin", // or "zhuyin" (bopomofo)
+  script: "pinyin", // or "zhuyin" (bopomofo), or "jyutping" (Cantonese)
   manual: true, // {律师行|lǜ shī háng} in a note gives that reading
   writeFormat: "braces", // Write pinyin into the note: "braces", "html" or "parens"
   spacing: "char", // pinyin by character (lǜ shī háng) or by word (lǜshī háng)
@@ -208,7 +208,7 @@ export default class TahoePinyin extends Plugin {
     // The dictionary loads once Obsidian has a moment; then the pinyin appears.
     this.app.workspace.onLayoutReady(() => {
       const go = () =>
-        loadEngine().then(() => {
+        Promise.all([loadEngine(), this.settings.script === "jyutping" ? loadJyutping() : null]).then(() => {
           this.rebuild();
           this.refreshAll();
         });
@@ -382,7 +382,12 @@ export default class TahoePinyin extends Plugin {
       return;
     }
     const voices = this.voices();
-    const voice = voices.find((v) => v.voiceURI === this.settings.voice) || voices.find((v) => /^tingting/i.test(v.name)) || voices.find((v) => /^zh[-_]CN/i.test(v.lang)) || voices[0];
+    // Cantonese for Jyutping, Mandarin otherwise, unless you've picked a voice.
+    const cantonese = this.settings.script === "jyutping";
+    const voice =
+      voices.find((v) => v.voiceURI === this.settings.voice) ||
+      (cantonese ? voices.find((v) => /^(yue|zh[-_]HK)/i.test(v.lang)) : voices.find((v) => /^tingting/i.test(v.name)) || voices.find((v) => /^zh[-_]CN/i.test(v.lang))) ||
+      voices[0];
     if (!voice && synth.getVoices().length) new Notice("No Chinese voice is installed. Add one in your system's spoken content settings, then try again.");
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voice ? voice.lang : "zh-CN";
@@ -461,6 +466,7 @@ export default class TahoePinyin extends Plugin {
   async update(patch) {
     Object.assign(this.settings, patch);
     if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual", "spacing", "sandhi"].some((k) => k in patch)) this.rebuild();
+    if (patch.script === "jyutping") await loadJyutping();
     await this.saveData(this.settings);
     this.applyLook();
     // Colours, practice mode and size are CSS only: nothing to redraw.
@@ -671,24 +677,25 @@ class PinyinSettings extends PluginSettingTab {
         items: [
           {
             name: "Show",
-            desc: "Pinyin, or zhuyin (bopomofo), as used in Taiwan.",
-            aliases: ["bopomofo", "zhuyin", "注音"],
-            control: { type: "dropdown", key: "script", options: { pinyin: "Pinyin (zhōng)", zhuyin: "Zhuyin (ㄓㄨㄥ)" } },
+            desc: "Pinyin; zhuyin (bopomofo), as used in Taiwan; or Jyutping, for Cantonese.",
+            aliases: ["bopomofo", "zhuyin", "注音", "jyutping", "cantonese", "粵拼"],
+            control: { type: "dropdown", key: "script", options: { pinyin: "Pinyin (zhōng)", zhuyin: "Zhuyin (ㄓㄨㄥ)", jyutping: "Jyutping, Cantonese (zung1)" } },
           },
           {
             name: "Spacing",
             desc: "By word joins a word's syllables, the way pinyin is written: lǜshī háng.",
-            visible: () => s().script !== "zhuyin",
+            visible: () => s().script === "pinyin",
             aliases: ["words", "segment"],
             control: { type: "dropdown", key: "spacing", options: { char: "By character (lǜ shī háng)", word: "By word (lǜshī háng)" } },
           },
           {
             name: "Tone changes",
+            visible: () => s().script !== "jyutping",
             desc: "How 一 and 不 read before another tone: as spoken (yí gè, bú duì), as most textbooks show them, or as in the dictionary (yī gè, bù duì).",
             aliases: ["tone sandhi", "yi", "bu"],
             control: { type: "dropdown", key: "sandhi", options: { spoken: "As spoken (yí gè)", dictionary: "As in the dictionary (yī gè)" } },
           },
-          { name: "Tones", visible: () => s().script !== "zhuyin", control: { type: "dropdown", key: "tone", options: { symbol: "Marks (zhōng)", num: "Numbers (zhong1)", none: "None (zhong)" } } },
+          { name: "Tones", visible: () => s().script === "pinyin", control: { type: "dropdown", key: "tone", options: { symbol: "Marks (zhōng)", num: "Numbers (zhong1)", none: "None (zhong)" } } },
           { name: "Tone colors", desc: "Soft tints: first tone red, second orange, third green, fourth blue, neutral gray.", aliases: ["colours"], control: { type: "toggle", key: "colors" } },
           ...TONES.map((name, i) => ({ name, visible: () => s().colors, control: { type: "color", key: `tone${i + 1}` } })),
           {

@@ -21,6 +21,18 @@ export function engineReady() {
   return engine !== null;
 }
 
+// to-jyutping (Cantonese) loads only for those who choose Jyutping.
+let jyutping = null;
+let jyLoading = null;
+export function loadJyutping() {
+  if (!jyLoading)
+    jyLoading = import("to-jyutping").then((m) => {
+      jyutping = m.default && m.default.getJyutpingList ? m.default : m;
+      return jyutping;
+    });
+  return jyLoading;
+}
+
 import { T2S } from "./data/traditional.js";
 
 // CJK ideographs: the main block, Extension A, compatibility ideographs, and
@@ -206,7 +218,31 @@ function readRuns(text, sandhi) {
 }
 
 // "symbol": zhōng, "num": zhong1, "none": zhong.
+// Jyutping: each character's Cantonese reading, with its tone number (1–6).
+function annotateJyutping(text, settings) {
+  if (!jyutping || !HAN.test(text)) return [{ text, py: null }];
+  let list;
+  try {
+    list = jyutping.getJyutpingList(text);
+  } catch {
+    return [{ text, py: null }];
+  }
+  if (list.map((x) => x[0]).join("") !== text) return [{ text, py: null }];
+  const known = settings.knownSet;
+  const out = [];
+  for (const [ch, jp] of list) {
+    if (jp && HAN.test(ch) && !(known && (known.has(ch) || known.has(toSimplified(ch))))) out.push({ text: ch, py: jp, tone: "j" });
+    else {
+      const last = out[out.length - 1];
+      if (last && last.py === null) last.text += ch;
+      else out.push({ text: ch, py: null });
+    }
+  }
+  return out;
+}
+
 export function annotate(text, settings = {}, fixes = defaults()) {
+  if (settings.script === "jyutping") return annotateJyutping(text, settings);
   if (!engine || !HAN.test(text)) return [{ text, py: null }];
   const tone = settings.tone === "num" || settings.tone === "none" ? settings.tone : "symbol";
   let items;
@@ -305,7 +341,7 @@ export function findManual(text, settings = {}) {
     if (!syllables.length) continue;
     let pieces;
     if (raw === "-") pieces = [{ text: word, py: null }];
-    else if (syllables.length === chars.length) pieces = chars.map((c, i) => shown(c, toMarks(syllables[i]), settings));
+    else if (syllables.length === chars.length) pieces = chars.map((c, i) => (settings.script === "jyutping" ? { text: c, py: syllables[i], tone: "j" } : shown(c, toMarks(syllables[i]), settings)));
     else pieces = [{ text: word, py: raw, tone: 5 }];
     const from = m.index;
     out.push({ from, to: from + m[0].length, wordFrom: from + 1, wordTo: from + 1 + word.length, pieces });
