@@ -28,6 +28,7 @@ const DEFAULTS = {
   manual: true, // {律师行|lǜ shī háng} in a note gives that reading
   writeFormat: "braces", // Write pinyin into the note: "braces", "html" or "parens"
   spacing: "char", // pinyin by character (lǜ shī háng) or by word (lǜshī háng)
+  sandhi: true, // 一 and 不 as spoken (yí gè, bú duì), or as in the dictionary (yī gè, bù duì)
   tone: "symbol", // "symbol" zhōng · "num" zhong1 · "none" zhong
   colors: false, // tone colours
   toneColors: ["", "", "", "", ""], // your own colour for tones 1-4 and neutral; "" keeps the built-in one
@@ -457,7 +458,7 @@ export default class TahoePinyin extends Plugin {
 
   async update(patch) {
     Object.assign(this.settings, patch);
-    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual", "spacing"].some((k) => k in patch)) this.rebuild();
+    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual", "spacing", "sandhi"].some((k) => k in patch)) this.rebuild();
     await this.saveData(this.settings);
     this.applyLook();
     // Colours, practice mode and size are CSS only: nothing to redraw.
@@ -617,6 +618,7 @@ class PinyinSettings extends PluginSettingTab {
     const tone = key.match(/^tone([1-5])$/);
     // Without a colour of your own, the picker shows the built-in tint.
     if (tone) return s.toneColors[tone[1] - 1] || toHex(activeDocument.defaultView.getComputedStyle(activeDocument.body).getPropertyValue(`--tahoe-pinyin-t${tone[1]}`));
+    if (key === "sandhi") return s.sandhi === false ? "dictionary" : "spoken";
     return s[key];
   }
 
@@ -633,7 +635,8 @@ class PinyinSettings extends PluginSettingTab {
     } else if (key === "known") {
       p.settings.known = value;
       this.saveKnown(value);
-    } else await p.update({ [key]: value });
+    } else if (key === "sandhi") await p.update({ sandhi: value !== "dictionary" });
+    else await p.update({ [key]: value });
     if (key === "script") this.refreshDomState();
     // Tone colour rows show only with tone colours on, and "back to built-in"
     // only once you've picked your own.
@@ -673,6 +676,12 @@ class PinyinSettings extends PluginSettingTab {
             visible: () => s().script !== "zhuyin",
             aliases: ["words", "segment"],
             control: { type: "dropdown", key: "spacing", options: { char: "By character (lǜ shī háng)", word: "By word (lǜshī háng)" } },
+          },
+          {
+            name: "Tone changes",
+            desc: "How 一 and 不 read before another tone: as spoken (yí gè, bú duì), as most textbooks show them, or as in the dictionary (yī gè, bù duì).",
+            aliases: ["tone sandhi", "yi", "bu"],
+            control: { type: "dropdown", key: "sandhi", options: { spoken: "As spoken (yí gè)", dictionary: "As in the dictionary (yī gè)" } },
           },
           { name: "Tones", visible: () => s().script !== "zhuyin", control: { type: "dropdown", key: "tone", options: { symbol: "Marks (zhōng)", num: "Numbers (zhong1)", none: "None (zhong)" } } },
           { name: "Tone colors", desc: "Soft tints: first tone red, second orange, third green, fourth blue, neutral gray.", aliases: ["colours"], control: { type: "toggle", key: "colors" } },

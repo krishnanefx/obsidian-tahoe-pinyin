@@ -171,7 +171,8 @@ export function annotate(text, settings = {}, fixes = defaults()) {
   const tone = settings.tone === "num" || settings.tone === "none" ? settings.tone : "symbol";
   let items;
   try {
-    items = engine.pinyin(text, { type: "all", toneType: "symbol" });
+    // Tone changes (一 and 不 before another tone) as spoken, unless asked for the dictionary's.
+    items = engine.pinyin(text, { type: "all", toneType: "symbol", toneSandhi: settings.sandhi !== false });
   } catch {
     return [{ text, py: null }];
   }
