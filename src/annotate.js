@@ -201,6 +201,40 @@ export function annotate(text, settings = {}, fixes = defaults()) {
       else out.push({ text: it.origin, py: null });
     }
   });
+  return settings.spacing === "word" && settings.script !== "zhuyin" ? byWord(text, out) : out;
+}
+
+/* ---- Pinyin by word: 律师 lǜshī, 西安 xī'ān ---- */
+
+let segmenter = null;
+function words(text) {
+  if (typeof Intl === "undefined" || !Intl.Segmenter) return null;
+  if (!segmenter) segmenter = new Intl.Segmenter("zh", { granularity: "word" });
+  return [...segmenter.segment(text)].map((s) => [s.index, s.index + s.segment.length]);
+}
+
+// A syllable that starts with a, o or e after another one gets an apostrophe.
+const VOWEL_START = /^[aāáǎàoōóǒòeēéěè]/u;
+
+// Pieces → the same pieces with each word's characters joined under one pinyin,
+// keeping each syllable's tone (`tones`, `syllables`) for colouring.
+export function byWord(text, pieces) {
+  const bounds = words(text);
+  if (!bounds) return pieces;
+  const wordAt = (i) => bounds.findIndex(([a, b]) => i >= a && i < b);
+  const out = [];
+  let off = 0;
+  for (const p of pieces) {
+    const w = p.py === null ? -1 : wordAt(off);
+    const last = out[out.length - 1];
+    if (w >= 0 && last && last.word === w && last.py !== null && !last.manual) {
+      last.text += p.text;
+      last.syllables.push(p.py);
+      last.tones.push(p.tone);
+      last.py += (VOWEL_START.test(p.py) ? "'" : "") + p.py;
+    } else out.push(p.py === null ? p : Object.assign({}, p, { word: w, syllables: [p.py], tones: [p.tone] }));
+    off += p.text.length;
+  }
   return out;
 }
 

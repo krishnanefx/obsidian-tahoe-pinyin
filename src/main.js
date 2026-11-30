@@ -27,6 +27,7 @@ const DEFAULTS = {
   script: "pinyin", // or "zhuyin" (bopomofo)
   manual: true, // {律师行|lǜ shī háng} in a note gives that reading
   writeFormat: "braces", // Write pinyin into the note: "braces", "html" or "parens"
+  spacing: "char", // pinyin by character (lǜ shī háng) or by word (lǜshī háng)
   tone: "symbol", // "symbol" zhōng · "num" zhong1 · "none" zhong
   colors: false, // tone colours
   toneColors: ["", "", "", "", ""], // your own colour for tones 1-4 and neutral; "" keeps the built-in one
@@ -69,7 +70,13 @@ export function rubify(root, settings, read) {
       ruby.appendChild(doc.createTextNode(piece.text));
       const rt = doc.createElement("rt");
       rt.className = `tahoe-pinyin-rt tahoe-pinyin-t${piece.tone}`;
-      rt.textContent = piece.py;
+      if (piece.syllables && piece.syllables.length > 1)
+        // A word's pinyin: each syllable keeps its own tone colour.
+        piece.syllables.forEach((syl, i) => {
+          const span = rt.createSpan({ cls: `tahoe-pinyin-t${piece.tones[i]}`, text: (i && /^[aāáǎàoōóǒòeēéěè]/u.test(syl) ? "'" : "") + syl });
+          span.dataset.tone = String(piece.tones[i]);
+        });
+      else rt.textContent = piece.py;
       ruby.appendChild(rt);
       frag.appendChild(ruby);
       count++;
@@ -135,7 +142,7 @@ function editorDecorations(view, plugin) {
         for (const piece of plugin.read(doc.sliceString(a, b))) {
           const end = off + piece.text.length;
           if (piece.py !== null)
-            marks.push(Decoration.mark({ class: `tahoe-pinyin-c tahoe-pinyin-t${piece.tone}`, attributes: { "data-py": piece.py } }).range(off, end));
+            marks.push(Decoration.mark({ class: `tahoe-pinyin-c tahoe-pinyin-t${piece.tones && piece.tones.length > 1 ? "w" : piece.tone}`, attributes: { "data-py": piece.py } }).range(off, end));
           off = end;
         }
       };
@@ -450,7 +457,7 @@ export default class TahoePinyin extends Plugin {
 
   async update(patch) {
     Object.assign(this.settings, patch);
-    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual"].some((k) => k in patch)) this.rebuild();
+    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual", "spacing"].some((k) => k in patch)) this.rebuild();
     await this.saveData(this.settings);
     this.applyLook();
     // Colours, practice mode and size are CSS only: nothing to redraw.
@@ -659,6 +666,13 @@ class PinyinSettings extends PluginSettingTab {
             desc: "Pinyin, or zhuyin (bopomofo), as used in Taiwan.",
             aliases: ["bopomofo", "zhuyin", "注音"],
             control: { type: "dropdown", key: "script", options: { pinyin: "Pinyin (zhōng)", zhuyin: "Zhuyin (ㄓㄨㄥ)" } },
+          },
+          {
+            name: "Spacing",
+            desc: "By word joins a word's syllables, the way pinyin is written: lǜshī háng.",
+            visible: () => s().script !== "zhuyin",
+            aliases: ["words", "segment"],
+            control: { type: "dropdown", key: "spacing", options: { char: "By character (lǜ shī háng)", word: "By word (lǜshī háng)" } },
           },
           { name: "Tones", visible: () => s().script !== "zhuyin", control: { type: "dropdown", key: "tone", options: { symbol: "Marks (zhōng)", num: "Numbers (zhong1)", none: "None (zhong)" } } },
           { name: "Tone colors", desc: "Soft tints: first tone red, second orange, third green, fourth blue, neutral gray.", aliases: ["colours"], control: { type: "toggle", key: "colors" } },

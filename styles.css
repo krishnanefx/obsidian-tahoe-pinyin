@@ -125,3 +125,20 @@ ruby.tahoe-pinyin > rt {
 .tahoe-pinyin-copying rt.tahoe-pinyin-rt {
   display: none;
 }
+
+/* Pinyin by word: in Reading view each syllable keeps its tone colour. */
+.tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t1 {
+  color: var(--tahoe-pinyin-t1);
+}
+.tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t2 {
+  color: var(--tahoe-pinyin-t2);
+}
+.tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t3 {
+  color: var(--tahoe-pinyin-t3);
+}
+.tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t4 {
+  color: var(--tahoe-pinyin-t4);
+}
+.tahoe-pinyin-colors ruby.tahoe-pinyin > rt > .tahoe-pinyin-t5 {
+  color: var(--tahoe-pinyin-t5);
+}
