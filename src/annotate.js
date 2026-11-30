@@ -21,6 +21,8 @@ export function engineReady() {
   return engine !== null;
 }
 
+import { T2S } from "./data/traditional.js";
+
 // CJK ideographs: the main block, Extension A, compatibility ideographs, and
 // Extensions B and later.
 export const HAN = /[㐀-䶿一-鿿豈-﫿\u{20000}-\u{3134f}]/u;
@@ -146,7 +148,8 @@ export function parseCorrections(text) {
 export function buildFixes(text) {
   const byWord = new Map();
   for (const [word, py] of Object.entries(BUILT_IN)) byWord.set(word, { word, chars: [...word], py: py.split(" "), guard: XING_AFTER });
-  for (const fix of parseCorrections(text).list) byWord.set(fix.word, fix);
+  // Matched on Simplified forms, so 律師行 and 律师行 are the same word.
+  for (const fix of parseCorrections(text).list) byWord.set(fix.word, Object.assign({}, fix, { chars: fix.chars.map(toSimplified) }));
   // By first character, longest first, so 律师行动 (if you add it) beats 律师行.
   const index = new Map();
   for (const fix of byWord.values()) {
@@ -167,6 +170,18 @@ function defaults() {
 
 const HAN_RUN = new RegExp(HAN.source + "+", "gu");
 
+// Traditional characters are read through their Simplified forms, which is what
+// pinyin-pro's dictionary knows (銀行 → 银行 yín háng); the note keeps its own.
+let t2s = null;
+export function toSimplified(ch) {
+  if (!t2s) {
+    t2s = new Map();
+    const a = [...T2S];
+    for (let i = 0; i + 1 < a.length; i += 2) t2s.set(a[i], a[i + 1]);
+  }
+  return t2s.get(ch) || ch;
+}
+
 // pinyin-pro on each run of Chinese characters by itself, with everything else
 // passed through a character at a time. On a whole line that mixes in other text
 // its word matching suffers (银行 in "他在银行工作 (at a bank)" came out yín xíng),
@@ -179,7 +194,11 @@ function readRuns(text, sandhi) {
   let at = 0;
   for (const m of text.matchAll(HAN_RUN)) {
     plain(text.slice(at, m.index));
-    items.push(...engine.pinyin(m[0], { type: "all", toneType: "symbol", toneSandhi: sandhi }));
+    const chars = [...m[0]];
+    const simp = chars.map(toSimplified);
+    const read = engine.pinyin(simp.join(""), { type: "all", toneType: "symbol", toneSandhi: sandhi });
+    if (read.length === chars.length) read.forEach((it, k) => items.push(Object.assign({}, it, { origin: chars[k], simp: simp[k] })));
+    else items.push(...engine.pinyin(m[0], { type: "all", toneType: "symbol", toneSandhi: sandhi }));
     at = m.index + m[0].length;
   }
   plain(text.slice(at));
@@ -202,7 +221,8 @@ export function annotate(text, settings = {}, fixes = defaults()) {
 
   const marks = items.map((it) => (it.isZh && it.pinyin && HAN.test(it.origin) ? it.pinyin : null));
   for (let i = 0; i < items.length; ) {
-    const fix = marks[i] !== null && (fixes.index.get(items[i].origin) || []).find((f) => f.chars.every((c, k) => items[i + k] && items[i + k].origin === c) && !(f.guard && items[i + f.chars.length] && f.guard.test(items[i + f.chars.length].origin)));
+    const key = (it) => it.simp || it.origin;
+    const fix = marks[i] !== null && (fixes.index.get(key(items[i])) || []).find((f) => f.chars.every((c, k) => items[i + k] && key(items[i + k]) === c) && !(f.guard && items[i + f.chars.length] && f.guard.test(key(items[i + f.chars.length]))));
     if (fix) {
       fix.py.forEach((p, k) => (marks[i + k] = p));
       i += fix.chars.length;
@@ -213,7 +233,7 @@ export function annotate(text, settings = {}, fixes = defaults()) {
   const known = settings.knownSet;
   const out = [];
   items.forEach((it, i) => {
-    if (marks[i] !== null && !(known && known.has(it.origin))) {
+    if (marks[i] !== null && !(known && (known.has(it.origin) || (it.simp && known.has(it.simp))))) {
       const st = styled(marks[i]);
       const py = settings.script === "zhuyin" ? st.zhuyin : tone === "symbol" ? marks[i] : st[tone];
       out.push({ text: it.origin, py, tone: st.tone });

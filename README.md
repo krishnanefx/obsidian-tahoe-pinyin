@@ -5,6 +5,7 @@
 ![A lesson note: pinyin in tone colors above the new words and the text, while the line being typed stays plain](images/demo.png)
 
 - **The right reading for each word.** Characters with more than one reading get the one their word needs: 银行 yín háng but 行走 xíng zǒu, 重庆 chóng qìng but 重要 zhòng yào, also in lines that mix in English.
+- **Simplified and Traditional:** 银行 and 銀行 both read yín háng.
 - **Live Preview too.** The line you're typing on stays plain text, so your Chinese input method works as usual. The pinyin comes back when you move to another line.
 - **Tones your way:** marks (zhōng), numbers (zhong1) or none (zhong), and optional tone colors: first tone red, second orange, third green, fourth blue, neutral gray. Pick your own colors if you like.
 - **Zhuyin (bopomofo)** instead of pinyin, as used in Taiwan: ㄓㄨㄥ, with zhuyin's tone marks.
@@ -24,8 +25,8 @@ Code, code blocks and math are left alone, and so is Japanese (text with kana), 
 
 ## Using it
 
-1. Install it from Settings → Community plugins → Browse → "Tahoe Pinyin" (once it's listed there), or copy `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/krishnanefx/obsidian-tahoe-pinyin/releases/latest) into your vault's `.obsidian/plugins/tahoe-pinyin/` folder.
-2. Turn it on, and open a note with Chinese in it.
+1. Install it from Settings → Community plugins → Browse → "Tahoe Pinyin" ([its page](https://community.obsidian.md/plugins/tahoe-pinyin)), and turn it on.
+2. Open a note with Chinese in it.
 3. Settings → Tahoe Pinyin has the tone style, tone colors, practice mode, size and your corrections. The commands **Show or hide pinyin** and **Show or hide pinyin in this note** turn it off and on.
 
 It uses no desktop-only features, so it's made to work on iPhone and iPad as well as on the desktop.
@@ -70,7 +71,7 @@ Tahoe is a set of plugins and a theme that work on their own and fit together.
 
 ## License
 
-[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Building from source
 
