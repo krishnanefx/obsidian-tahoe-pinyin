@@ -14,7 +14,7 @@
 - **Tone changes:** 一 and 不 as spoken before another tone (yí gè, bú duì), or as in the dictionary (yī gè, bù duì).
 - **Textbook characters:** show the Chinese in Kaiti (楷体) or Song (宋体), and larger than the text around it, while everything else keeps your theme's font.
 - **Practice mode:** the pinyin stays hidden until you point at a character, or tap it on iPhone and iPad.
-- **Characters you know:** select characters and run **I know the selected characters** (or right-click), and their pinyin stops showing, so it appears only where you still need it. Edit the list in the settings.
+- **Characters you know:** select characters and run **I know the selected characters** (or right-click), and their pinyin stops showing, so it appears only where you still need it. Or count every character up to an HSK 3.0 level as known. Edit the list in the settings.
 - **Fix a reading:** select a word, right-click and choose **Fix pinyin…** (or run **Fix pinyin for the selected word**). The correction applies wherever that word appears. Every correction is listed in the settings, where you can edit them, with tone marks or numbers (`lv4 shi1 hang2`).
 - **Readings in the note itself:** write `{律师行|lǜ shī háng}` to give a word its reading right there, or `{文字|-}` for no pinyin over that text. The braces hide, except on the line you're editing.
 - **Per note:** add `pinyin: false` to a note's properties to turn it off there, or choose to show pinyin only in notes with `pinyin: true`.
@@ -72,7 +72,7 @@ Tahoe is a set of plugins and a theme that work on their own and fit together.
 
 ## License
 
-[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0), and [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0), and [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause), and the HSK 3.0 characters from [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Building from source
 

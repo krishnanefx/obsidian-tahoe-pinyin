@@ -17,6 +17,7 @@ import { MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, debounc
 import { ViewPlugin, Decoration } from "@codemirror/view";
 import { RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
+import { HSK } from "./data/hsk.js";
 import { HAN, annotate, buildFixes, cachedAnnotator, findManual, loadEngine, loadJyutping, parseCorrections, readingOf, toMarks, wanted, withManual, writeIn } from "./annotate.js";
 
 const DEFAULTS = {
@@ -40,6 +41,7 @@ const DEFAULTS = {
   corrections: "", // your own readings, one per line: 律师行 lǜ shī háng
   known: "", // characters you know, which get no pinyin
   hideKnown: true,
+  hskLevel: "0", // also count HSK 3.0 characters up to this level as known ("7" is 7–9)
   voice: "", // the system voice for Read aloud; "" picks a Chinese one
   rate: 1, // Read aloud speed
 };
@@ -344,6 +346,14 @@ export default class TahoePinyin extends Plugin {
     return new Set(hanOf(this.settings.known));
   }
 
+  // Your characters, and the HSK levels you've said you know.
+  allKnown() {
+    const set = this.knownSet();
+    const level = Number(this.settings.hskLevel) || 0;
+    for (let l = 1; l <= level; l++) for (const c of HSK[l] || "") set.add(c);
+    return set;
+  }
+
   // Add the selection's characters to the ones you know, or take them off.
   async markKnown(text, know) {
     const set = this.knownSet();
@@ -408,7 +418,7 @@ export default class TahoePinyin extends Plugin {
   // cache starts over whenever one changes.
   rebuild() {
     this.fixes = buildFixes(this.settings.corrections);
-    const knownSet = this.settings.hideKnown ? this.knownSet() : null;
+    const knownSet = this.settings.hideKnown ? this.allKnown() : null;
     this.read = cachedAnnotator(Object.assign({}, this.settings, { knownSet: knownSet && knownSet.size ? knownSet : null }), this.fixes);
   }
 
@@ -465,7 +475,7 @@ export default class TahoePinyin extends Plugin {
 
   async update(patch) {
     Object.assign(this.settings, patch);
-    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "manual", "spacing", "sandhi"].some((k) => k in patch)) this.rebuild();
+    if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "hskLevel", "manual", "spacing", "sandhi"].some((k) => k in patch)) this.rebuild();
     if (patch.script === "jyutping") await loadJyutping();
     await this.saveData(this.settings);
     this.applyLook();
@@ -749,6 +759,16 @@ class PinyinSettings extends PluginSettingTab {
             desc: "So the pinyin shows only where you still need it. Select characters in a note and run I know the selected characters (or right-click) to add them.",
             aliases: ["known characters", "learned"],
             control: { type: "toggle", key: "hideKnown" },
+          },
+          {
+            name: "HSK characters",
+            desc: "Also count the characters of the HSK 3.0 levels you know, up to the one you choose.",
+            aliases: ["hsk", "level", "汉语水平考试"],
+            control: {
+              type: "dropdown",
+              key: "hskLevel",
+              options: { 0: "None", 1: "HSK 1", 2: "HSK 1–2", 3: "HSK 1–3", 4: "HSK 1–4", 5: "HSK 1–5", 6: "HSK 1–6", 7: "HSK 1–9 (all)" },
+            },
           },
           {
             name: "Your characters",
