@@ -243,3 +243,60 @@ body.tahoe-pinyin-font-default.tahoe-pinyin-han-130 :is(.markdown-rendered, .mar
 body.tahoe-pinyin-font-default.tahoe-pinyin-han-150 :is(.markdown-rendered, .markdown-source-view .cm-content) {
   font-family: "Tahoe Pinyin Sans 150", var(--font-text);
 }
+
+/* Definition cards (CC-CEDICT). */
+.tahoe-pinyin-card {
+  position: fixed;
+  z-index: var(--layer-tooltip);
+  max-width: 340px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-s);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+  color: var(--text-normal);
+  pointer-events: auto;
+}
+
+.tahoe-pinyin-card.is-tooltip {
+  position: static;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.tahoe-pinyin-card-word {
+  font-size: 1.6em;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.tahoe-pinyin-card-other {
+  margin-left: 0.5em;
+  font-size: 0.7em;
+  color: var(--text-muted);
+}
+
+.tahoe-pinyin-card-entry + .tahoe-pinyin-card-entry {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.tahoe-pinyin-card-py {
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+.tahoe-pinyin-card-senses {
+  margin: 2px 0 0;
+  padding-left: 1.4em;
+}
+
+.tahoe-pinyin-card-source {
+  margin-top: 6px;
+  font-size: 0.85em;
+  color: var(--text-faint);
+}

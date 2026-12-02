@@ -13,8 +13,9 @@
  * the correction applies wherever that word appears.
  */
 
-import { MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, debounce, editorInfoField, editorLivePreviewField } from "obsidian";
-import { ViewPlugin, Decoration } from "@codemirror/view";
+import { MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, debounce, editorInfoField, editorLivePreviewField, requestUrl } from "obsidian";
+import { ViewPlugin, Decoration, hoverTooltip } from "@codemirror/view";
+import { CEDICT_FILE, CEDICT_URL, gunzip, lookup, parseCedict, wordAt } from "./dictionary.js";
 import { RangeSetBuilder, StateEffect } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { HSK } from "./data/hsk.js";
@@ -42,6 +43,7 @@ const DEFAULTS = {
   known: "", // characters you know, which get no pinyin
   hideKnown: true,
   hskLevel: "0", // also count HSK 3.0 characters up to this level as known ("7" is 7–9)
+  definitions: false, // CC-CEDICT definitions on hover (downloaded when turned on)
   voice: "", // the system voice for Read aloud; "" picks a Chinese one
   rate: 1, // Read aloud speed
 };
@@ -213,6 +215,7 @@ export default class TahoePinyin extends Plugin {
         Promise.all([loadEngine(), this.settings.script === "jyutping" ? loadJyutping() : null]).then(() => {
           this.rebuild();
           this.refreshAll();
+          if (this.settings.definitions) this.loadDictionary(false);
         });
       if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
       else window.setTimeout(go, 300);
@@ -225,7 +228,7 @@ export default class TahoePinyin extends Plugin {
       if (!this.allowed(fm)) return;
       rubify(el, s, this.read);
     });
-    this.registerEditorExtension(editorExtension(this));
+    this.registerEditorExtension([editorExtension(this), definitionsTooltip(this)]);
 
     // `pinyin: true/false` in a note's properties takes effect at once.
     this.registerEvent(
@@ -422,12 +425,118 @@ export default class TahoePinyin extends Plugin {
     this.read = cachedAnnotator(Object.assign({}, this.settings, { knownSet: knownSet && knownSet.size ? knownSet : null }), this.fixes);
   }
 
+  /* ---- Definitions (CC-CEDICT) ---- */
+
+  dictPath() {
+    return `${this.manifest.dir}/${CEDICT_FILE}`;
+  }
+
+  // Read the dictionary from the plugin's folder, downloading it first if it isn't
+  // there and `download` allows (or always, to update it).
+  loadDictionary(download, update = false) {
+    if (this.dictLoading && !update) return this.dictLoading;
+    this.dictLoading = (async () => {
+      const adapter = this.app.vault.adapter;
+      const path = this.dictPath();
+      if (update || !(await adapter.exists(path))) {
+        if (!download) return null;
+        const notice = new Notice("Downloading CC-CEDICT, about 4 MB…", 0);
+        try {
+          const res = await requestUrl({ url: CEDICT_URL });
+          await adapter.writeBinary(path, res.arrayBuffer);
+        } finally {
+          notice.hide();
+        }
+      }
+      const dict = parseCedict(await gunzip(await adapter.readBinary(path)));
+      this.dict = dict;
+      if (download) new Notice(`Definitions are ready: ${dict.count.toLocaleString()} entries from CC-CEDICT${dict.date ? ` (${dict.date.slice(0, 10)})` : ""}.`);
+      return dict;
+    })().catch((e) => {
+      this.dictLoading = null;
+      new Notice(`Couldn't get the dictionary: ${e.message || e}`);
+      return null;
+    });
+    return this.dictLoading;
+  }
+
+  // The entries for the word around character `at` of `text`, or null.
+  define(text, at) {
+    if (!this.settings.definitions || !this.dict) return null;
+    const found = wordAt(this.dict, text, at);
+    if (!found) return null;
+    const entries = lookup(this.dict, found.word);
+    return entries.length ? Object.assign(found, { entries }) : null;
+  }
+
+  // Reading view: the text of the block around a ruby (without the pinyin), and
+  // where in it that character is.
+  defineRuby(ruby) {
+    const block = ruby.closest("p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, .callout-content") || ruby.parentElement;
+    let text = "";
+    let at = -1;
+    const walk = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === 3) text += child.data;
+        else if (child.nodeType === 1 && child.tagName !== "RT" && child.tagName !== "RP") {
+          if (child === ruby) at = [...text].length;
+          walk(child);
+        }
+      }
+    };
+    walk(block);
+    return at < 0 ? null : this.define(text, at);
+  }
+
+  showCard(doc, anchor, found) {
+    this.hideCard();
+    const card = doc.body.createDiv({ cls: "tahoe-pinyin-card" });
+    fillCard(card, found);
+    const r = anchor.getBoundingClientRect();
+    const view = doc.defaultView;
+    const left = Math.max(8, Math.min(r.left, view.innerWidth - card.offsetWidth - 8));
+    const below = r.bottom + 8 + card.offsetHeight < view.innerHeight;
+    card.setCssProps({ left: `${left}px`, top: `${below ? r.bottom + 6 : Math.max(8, r.top - card.offsetHeight - 6)}px` });
+    this.card = card;
+  }
+
+  hideCard() {
+    if (this.card) this.card.remove();
+    this.card = null;
+  }
+
   watch(doc) {
+    // Definitions: point at a character in Reading view (or tap it on a touch screen).
+    const touch = () => doc.defaultView.matchMedia("(hover: none)").matches;
+    let timer = null;
+    this.registerDomEvent(doc, "mouseover", (e) => {
+      if (!this.settings.definitions || touch()) return;
+      const ruby = e.target instanceof doc.defaultView.Element ? e.target.closest("ruby.tahoe-pinyin") : null;
+      window.clearTimeout(timer);
+      if (!ruby) return;
+      timer = window.setTimeout(() => {
+        const found = this.defineRuby(ruby);
+        if (found) this.showCard(doc, ruby, found);
+      }, 350);
+    });
+    this.registerDomEvent(doc, "mouseout", (e) => {
+      const to = e.relatedTarget instanceof doc.defaultView.Element ? e.relatedTarget : null;
+      if (to && (to.closest("ruby.tahoe-pinyin") || to.closest(".tahoe-pinyin-card"))) return;
+      window.clearTimeout(timer);
+      this.hideCard();
+    });
+    this.registerDomEvent(doc, "scroll", () => this.hideCard(), { capture: true });
+    this.registerDomEvent(doc, "keydown", (e) => e.key === "Escape" && this.hideCard());
     // Practice mode on a touch screen: tap a character to see its pinyin.
     this.registerDomEvent(doc, "click", (e) => {
-      if (!this.settings.hover) return;
       const ruby = e.target instanceof doc.defaultView.Element ? e.target.closest("ruby.tahoe-pinyin") : null;
-      if (ruby) ruby.classList.toggle("is-shown");
+      if (ruby && this.settings.hover) ruby.classList.toggle("is-shown");
+      if (!ruby || !this.settings.definitions || !touch()) {
+        if (!(e.target instanceof doc.defaultView.Element && e.target.closest(".tahoe-pinyin-card"))) this.hideCard();
+        return;
+      }
+      const found = this.defineRuby(ruby);
+      if (found) this.showCard(doc, ruby, found);
     });
     // Copying from Reading view gives the text without its pinyin.
     this.registerDomEvent(doc, "copy", (e) => copyWithoutPinyin(e, doc));
@@ -447,6 +556,7 @@ export default class TahoePinyin extends Plugin {
   }
 
   onunload() {
+    this.hideCard();
     const off = { "--tahoe-pinyin-size": "" };
     for (let i = 1; i <= 5; i++) off[`--tahoe-pinyin-t${i}`] = "";
     for (const doc of this.docs) {
@@ -477,6 +587,8 @@ export default class TahoePinyin extends Plugin {
     Object.assign(this.settings, patch);
     if (["corrections", "script", "tone", "skipJapanese", "known", "hideKnown", "hskLevel", "manual", "spacing", "sandhi"].some((k) => k in patch)) this.rebuild();
     if (patch.script === "jyutping") await loadJyutping();
+    if (patch.definitions) await this.loadDictionary(true);
+    if (patch.definitions === false) this.hideCard();
     await this.saveData(this.settings);
     this.applyLook();
     // Colours, practice mode and size are CSS only: nothing to redraw.
@@ -532,6 +644,49 @@ function copyWithoutPinyin(e, doc) {
 // The Chinese characters in a piece of text.
 function hanOf(text) {
   return [...String(text || "")].filter((c) => HAN.test(c));
+}
+
+// A definition card: the word (and its other form), then each reading's senses.
+function fillCard(card, found) {
+  const first = found.entries[0];
+  const head = card.createDiv({ cls: "tahoe-pinyin-card-word" });
+  head.createSpan({ text: found.word });
+  const other = found.word === first.simp ? first.trad : first.simp;
+  if (other !== found.word) head.createSpan({ cls: "tahoe-pinyin-card-other", text: other });
+  for (const entry of found.entries.slice(0, 4)) {
+    const row = card.createDiv({ cls: "tahoe-pinyin-card-entry" });
+    row.createDiv({ cls: "tahoe-pinyin-card-py", text: entry.pinyin });
+    const senses = row.createEl("ol", { cls: "tahoe-pinyin-card-senses" });
+    for (const sense of entry.senses.slice(0, 5)) senses.createEl("li", { text: sense });
+  }
+  card.createDiv({ cls: "tahoe-pinyin-card-source", text: "CC-CEDICT · CC BY-SA 4.0" });
+}
+
+// Live Preview: CodeMirror's own hover tooltip, on any line, editing or not.
+function definitionsTooltip(plugin) {
+  return hoverTooltip(
+    (view, pos) => {
+      if (!plugin.settings.definitions || !plugin.dict) return null;
+      const line = view.state.doc.lineAt(pos);
+      const before = line.text.slice(0, pos - line.from);
+      const found = plugin.define(line.text, [...before].length);
+      if (!found) return null;
+      const from = line.from + [...line.text].slice(0, found.start).join("").length;
+      const to = from + found.word.length;
+      return {
+        pos: from,
+        end: to,
+        above: false,
+        create: () => {
+          const dom = activeDocument.createElement("div");
+          dom.addClass("tahoe-pinyin-card", "is-tooltip");
+          fillCard(dom, found);
+          return { dom };
+        },
+      };
+    },
+    { hoverTime: 350 }
+  );
 }
 
 // The selection's text as the page shows it, without the pinyin.
@@ -661,7 +816,7 @@ class PinyinSettings extends PluginSettingTab {
     if (key === "script") this.refreshDomState();
     // Tone colour rows show only with tone colours on, and "back to built-in"
     // only once you've picked your own.
-    if (key === "colors" || tone) this.refreshDomState();
+    if (key === "colors" || key === "definitions" || tone) this.refreshDomState();
   }
 
   getSettingDefinitions() {
@@ -774,6 +929,24 @@ class PinyinSettings extends PluginSettingTab {
             name: "Your characters",
             desc: "Type or paste them here; anything that isn't a Chinese character is ignored.",
             control: { type: "textarea", key: "known", placeholder: "我你他的是不了人在有", rows: 3 },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Definitions",
+        items: [
+          {
+            name: "Definitions on hover",
+            desc: "Point at a word (or tap it on a touch screen) to see its meanings in English, from CC-CEDICT, the community Chinese–English dictionary (CC BY-SA 4.0). Turning this on downloads it from mdbg.net once, about 4 MB, into the plugin's folder.",
+            aliases: ["dictionary", "meaning", "translate", "english", "cedict"],
+            control: { type: "toggle", key: "definitions" },
+          },
+          {
+            name: "Update the dictionary",
+            desc: "Download CC-CEDICT's latest version from mdbg.net.",
+            visible: () => s().definitions,
+            action: () => this.plugin.loadDictionary(true, true),
           },
         ],
       },

@@ -20,6 +20,7 @@
 - **Per note:** add `pinyin: false` to a note's properties to turn it off there, or choose to show pinyin only in notes with `pinyin: true`.
 - **Copying gives plain text.** Copy from Reading view and you get 银行, not 银yín行háng.
 - **Write it into the note:** **Write pinyin into the selection** (or right-click) turns the pinyin into text, so other apps show it too: as `{律师行|lǜ shī háng}`, HTML `<ruby>`, or `律师行 (lǜ shī háng)`.
+- **Definitions on hover** (optional): point at a word, or tap it on iPhone and iPad, to see its meanings in English, from [CC-CEDICT](https://cc-cedict.org/wiki/).
 - **Hear it:** select Chinese and run **Read aloud** (or right-click → **Read aloud**) to hear it in your system's Chinese voice. With nothing selected, it reads the line you're on. Pick the voice and speed in the settings.
 
 Code, code blocks and math are left alone, and so is Japanese (text with kana), so kanji don't get pinyin.
@@ -65,14 +66,14 @@ Tahoe is a set of plugins and a theme that work on their own and fit together.
 
 ## Disclosures
 
-- **Network use:** none from the plugin. The dictionary is part of it. Read aloud hands the text to your system's speech engine; on Mac, iPhone and iPad its voices run on the device.
-- **Files in your vault:** your settings and corrections are saved in the plugin's folder (`data.json`). **Show or hide pinyin in this note** writes a `pinyin` property to that note, and **Write pinyin into the selection** replaces the selected text with the text and its pinyin; nothing else is written to your notes.
+- **Network use:** only if you turn on **Definitions**: it then downloads the CC-CEDICT dictionary once from mdbg.net (about 4 MB), and again when you choose **Update the dictionary**. Nothing about you or your notes is sent. The pinyin dictionary is part of the plugin. Read aloud hands the text to your system's speech engine; on Mac, iPhone and iPad its voices run on the device.
+- **Files in your vault:** your settings and corrections are saved in the plugin's folder (`data.json`), and with definitions on, the dictionary too (`cc-cedict.txt.gz`, about 4 MB). **Show or hide pinyin in this note** writes a `pinyin` property to that note, and **Write pinyin into the selection** replaces the selected text with the text and its pinyin; nothing else is written to your notes.
 - **Clipboard:** when you copy text that has pinyin showing, it puts that text on the clipboard without the pinyin, as you'd expect from copying.
 - **No telemetry, ads, accounts or payments.**
 
 ## License
 
-[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0), and [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause), and the HSK 3.0 characters from [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 Krishnan Adaikkappan. It includes [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT) and a character table from [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0), and [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause), and the HSK 3.0 characters from [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The definitions, [CC-CEDICT](https://cc-cedict.org/wiki/) (CC BY-SA 4.0, published by [MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)), aren't part of the plugin: they're downloaded when you turn them on, and stay under their own license.
 
 ## Building from source
 
