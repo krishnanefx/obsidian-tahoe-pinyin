@@ -190,6 +190,21 @@ function editorExtension(plugin) {
   );
 }
 
+// What marking characters as known (or not) did, as the notice says it: the
+// pinyin only goes when Hide pinyin for characters you know is on, and comes
+// back only for characters that no HSK level you count as known still covers.
+export function knownNotice(chars, know, hideKnown, ownCount, stillKnown) {
+  const list = chars.join("");
+  if (know) {
+    if (!hideKnown) return `Added ${list} to the characters you know. Their pinyin still shows: turn on Hide pinyin for characters you know in the settings to hide it.`;
+    return `No pinyin over ${list} now. ${ownCount} characters you know.`;
+  }
+  const held = hideKnown ? chars.filter((c) => stillKnown.has(c)) : [];
+  if (!held.length) return `Pinyin is back over ${list}.`;
+  const back = chars.filter((c) => !stillKnown.has(c)).join("");
+  return `${back ? `Pinyin is back over ${back}. ` : ""}${held.join("")} still ${held.length === 1 ? "has" : "have"} no pinyin: ${held.length === 1 ? "it's" : "they're"} in the HSK levels you count as known.`;
+}
+
 export default class TahoePinyin extends Plugin {
   async onload() {
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
@@ -363,7 +378,7 @@ export default class TahoePinyin extends Plugin {
     const chars = [...new Set(hanOf(text))];
     for (const c of chars) know ? set.add(c) : set.delete(c);
     await this.update({ known: [...set].join("") });
-    new Notice(know ? `No pinyin over ${chars.join("")} now. ${set.size} characters you know.` : `Pinyin is back over ${chars.join("")}.`);
+    new Notice(knownNotice(chars, know, this.settings.hideKnown, set.size, this.allKnown()));
   }
 
   // What Read aloud reads: the selection, or else the line (or paragraph) you're on.
