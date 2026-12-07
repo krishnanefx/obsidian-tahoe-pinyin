@@ -197,7 +197,7 @@ export function knownNotice(chars, know, hideKnown, ownCount, stillKnown) {
   const list = chars.join("");
   if (know) {
     if (!hideKnown) return `Added ${list} to the characters you know. Their pinyin still shows: turn on Hide pinyin for characters you know in the settings to hide it.`;
-    return `No pinyin over ${list} now. ${ownCount} characters you know.`;
+    return `No pinyin over ${list} now. ${ownCount} ${ownCount === 1 ? "character" : "characters"} you know.`;
   }
   const held = hideKnown ? chars.filter((c) => stillKnown.has(c)) : [];
   if (!held.length) return `Pinyin is back over ${list}.`;
