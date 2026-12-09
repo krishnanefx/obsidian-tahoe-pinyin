@@ -383,7 +383,8 @@ export function writeIn(pieces, format) {
       const py = r.pieces.map((p) => p.py).join(" ");
       if (format === "html") return "<ruby>" + r.pieces.map((p) => `${esc(p.text)}<rt>${esc(p.py)}</rt>`).join("") + "</ruby>";
       if (format === "parens") return `${text} (${py})`;
-      return `{${text}|${py}}`;
+      // Braces keep one syllable per character (even with pinyin by word), so the note reads back as it was.
+      return `{${text}|${r.pieces.flatMap((p) => p.syllables || [p.py]).join(" ")}}`;
     })
     .join("");
 }
