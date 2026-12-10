@@ -71,6 +71,8 @@ const BUILT_IN = {
   五金行: "wǔ jīn háng",
   电器行: "diàn qì háng",
   珠宝行: "zhū bǎo háng",
+  // 好好学习 (study hard): pinyin-pro reads the second 好 as hào, as in 好学 (eager to learn).
+  好好学: "hǎo hǎo xué",
 };
 
 // One syllable as you might type it (lv4, lü4, lu:4, de5, hang2, háng) → háng.
@@ -159,7 +161,7 @@ export function parseCorrections(text) {
 // Your corrections and the built-in ones, ready for annotate(). Yours win.
 export function buildFixes(text) {
   const byWord = new Map();
-  for (const [word, py] of Object.entries(BUILT_IN)) byWord.set(word, { word, chars: [...word], py: py.split(" "), guard: XING_AFTER });
+  for (const [word, py] of Object.entries(BUILT_IN)) byWord.set(word, { word, chars: [...word], py: py.split(" "), guard: word.endsWith("行") ? XING_AFTER : null });
   // Matched on Simplified forms, so 律師行 and 律师行 are the same word.
   for (const fix of parseCorrections(text).list) byWord.set(fix.word, Object.assign({}, fix, { chars: fix.chars.map(toSimplified) }));
   // By first character, longest first, so 律师行动 (if you add it) beats 律师行.
