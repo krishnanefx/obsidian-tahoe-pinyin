@@ -73,6 +73,28 @@ const BUILT_IN = {
   珠宝行: "zhū bǎo háng",
   // 好好学习 (study hard): pinyin-pro reads the second 好 as hào, as in 好学 (eager to learn).
   好好学: "hǎo hǎo xué",
+  // 倒 is dào (pour, reverse, upside down) in these; pinyin-pro reads dǎo (fall, collapse).
+  倒水: "dào shuǐ",
+  倒茶: "dào chá",
+  倒酒: "dào jiǔ",
+  倒掉: "dào diào",
+  倒车: "dào chē",
+  倒是: "dào shì",
+  倒出: "dào chū",
+  倒入: "dào rù",
+  倒进: "dào jìn",
+  倒满: "dào mǎn",
+  倒退: "dào tuì",
+  倒立: "dào lì",
+  倒影: "dào yǐng",
+  倒转: "dào zhuǎn",
+  倒挂: "dào guà",
+  倒叙: "dào xù",
+  倒置: "dào zhì",
+  倒过来: "dào guò lái",
+  倒垃圾: "dào lā jī",
+  倒计时: "dào jì shí",
+  万俟: "mò qí",
 };
 
 // One syllable as you might type it (lv4, lü4, lu:4, de5, hang2, háng) → háng.
