@@ -95,6 +95,13 @@ const BUILT_IN = {
   倒垃圾: "dào lā jī",
   倒计时: "dào jì shí",
   万俟: "mò qí",
+  // 数 is shǔ when it means to count (CC-CEDICT: 数数 shǔ shù, 数清, 数出, 数秒); pinyin-pro reads
+  // 数数 as shuò shuò (frequently) and the others as shù (number).
+  数数: "shǔ shù",
+  数一数: "shǔ yi shǔ",
+  数清: "shǔ qīng",
+  数出: "shǔ chū",
+  数秒: "shǔ miǎo",
 };
 
 // One syllable as you might type it (lv4, lü4, lu:4, de5, hang2, háng) → háng.
