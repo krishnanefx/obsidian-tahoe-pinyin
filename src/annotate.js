@@ -95,6 +95,14 @@ const BUILT_IN = {
   倒垃圾: "dào lā jī",
   倒计时: "dào jì shí",
   万俟: "mò qí",
+  尉迟: "yù chí",
+  // 曾 is the surname Zēng (not céng, "once") in these: pinyin-pro reads 曾国藩 and 老曾 as céng.
+  曾国藩: "zēng guó fān",
+  曾先生: "zēng xiān shēng",
+  曾女士: "zēng nǚ shì",
+  曾老师: "zēng lǎo shī",
+  老曾: "lǎo zēng",
+  小曾: "xiǎo zēng",
   // 数 is shǔ when it means to count (CC-CEDICT: 数数 shǔ shù, 数清, 数出, 数秒); pinyin-pro reads
   // 数数 as shuò shuò (frequently) and the others as shù (number).
   数数: "shǔ shù",
