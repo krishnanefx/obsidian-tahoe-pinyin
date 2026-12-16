@@ -112,6 +112,14 @@ const BUILT_IN = {
   数秒: "shǔ miǎo",
 };
 
+// Surnames whose reading differs from the character's usual one, said before a title:
+// 解老师 Xiè (not jiě), 单先生 Shàn, 查女士 Zhā, 仇老师 Qiú. Only at the start of a run of
+// Chinese, so 了解老师 (understand the teacher) and 检查老师 stay jiě and chá.
+const SURNAMES = { 解: "xiè", 单: "shàn", 查: "zhā", 仇: "qiú" };
+const TITLES = { 先生: "xiān shēng", 女士: "nǚ shì", 老师: "lǎo shī" };
+for (const [name, py] of Object.entries(SURNAMES)) for (const [title, tpy] of Object.entries(TITLES)) BUILT_IN[name + title] = py + " " + tpy;
+const AT_RUN_START = new Set(Object.keys(SURNAMES).flatMap((n) => Object.keys(TITLES).map((t) => n + t)));
+
 // One syllable as you might type it (lv4, lü4, lu:4, de5, hang2, háng) → háng.
 export function toMarks(syllable) {
   const s = String(syllable).trim().toLowerCase().replace(/u:|v/g, "\u00fc").normalize("NFC");
@@ -198,7 +206,7 @@ export function parseCorrections(text) {
 // Your corrections and the built-in ones, ready for annotate(). Yours win.
 export function buildFixes(text) {
   const byWord = new Map();
-  for (const [word, py] of Object.entries(BUILT_IN)) byWord.set(word, { word, chars: [...word], py: py.split(" "), guard: word.endsWith("行") ? XING_AFTER : null });
+  for (const [word, py] of Object.entries(BUILT_IN)) byWord.set(word, { word, chars: [...word], py: py.split(" "), guard: word.endsWith("行") ? XING_AFTER : null, lead: AT_RUN_START.has(word) });
   // Matched on Simplified forms, so 律師行 and 律师行 are the same word.
   for (const fix of parseCorrections(text).list) byWord.set(fix.word, Object.assign({}, fix, { chars: fix.chars.map(toSimplified) }));
   // By first character, longest first, so 律师行动 (if you add it) beats 律师行.
@@ -297,7 +305,7 @@ export function annotate(text, settings = {}, fixes = defaults()) {
   const marks = items.map((it) => (it.isZh && it.pinyin && HAN.test(it.origin) ? it.pinyin : null));
   for (let i = 0; i < items.length; ) {
     const key = (it) => it.simp || it.origin;
-    const fix = marks[i] !== null && (fixes.index.get(key(items[i])) || []).find((f) => f.chars.every((c, k) => items[i + k] && key(items[i + k]) === c) && !(f.guard && items[i + f.chars.length] && f.guard.test(key(items[i + f.chars.length]))));
+    const fix = marks[i] !== null && (fixes.index.get(key(items[i])) || []).find((f) => f.chars.every((c, k) => items[i + k] && key(items[i + k]) === c) && !(f.guard && items[i + f.chars.length] && f.guard.test(key(items[i + f.chars.length]))) && !(f.lead && i > 0 && HAN.test(items[i - 1].origin)));
     if (fix) {
       fix.py.forEach((p, k) => (marks[i + k] = p));
       i += fix.chars.length;
