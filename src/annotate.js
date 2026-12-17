@@ -180,7 +180,8 @@ function styled(marked) {
 }
 
 // Your corrections, one per line: 律师行 lǜ shī háng (or lv4 shi1 hang2;
-// "=" or ":" after the word works too). Lines starting with # are notes.
+// "=" or ":" after the word works too, and syllables may be split by spaces,
+// apostrophes, hyphens or commas). Lines starting with # are notes.
 export function parseCorrections(text) {
   const list = [];
   const errors = [];
@@ -193,7 +194,7 @@ export function parseCorrections(text) {
       errors.push(`“${line}”: start with the Chinese word, then its pinyin`);
       continue;
     }
-    const py = m[2].trim().split(/[\s'’-]+/).filter(Boolean).map(toMarks);
+    const py = m[2].trim().split(/[\s'’,，、-]+/).filter(Boolean).map(toMarks);
     if (py.length !== chars.length) {
       errors.push(`“${line}”: ${chars.length} character${chars.length === 1 ? "" : "s"} but ${py.length} syllable${py.length === 1 ? "" : "s"}`);
       continue;
