@@ -385,7 +385,7 @@ export function findManual(text, settings = {}) {
     const chars = [...word];
     if (!chars.every((c) => HAN.test(c))) continue;
     const raw = m[2].trim();
-    const syllables = raw.split(/[\s'’]+/).filter(Boolean);
+    const syllables = raw.split(/[\s'’,，、]+/).filter(Boolean);
     if (!syllables.length) continue;
     let pieces;
     if (raw === "-") pieces = [{ text: word, py: null }];
