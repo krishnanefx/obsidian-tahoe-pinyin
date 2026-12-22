@@ -385,7 +385,7 @@ export function findManual(text, settings = {}) {
     const chars = [...word];
     if (!chars.every((c) => HAN.test(c))) continue;
     const raw = m[2].trim();
-    const syllables = raw === "-" ? [raw] : raw.split(/[\s'’,，、-]+/).filter(Boolean); // a lone hyphen means no reading; between syllables (nǐ-hǎo) it separates them
+    const syllables = raw === "-" ? [raw] : raw.split(/[\s'’,，、\-\u2010\u2011\u2013\u00b7\u2027]+/).filter(Boolean); // a lone hyphen means no reading; between syllables (nǐ-hǎo, also nǐ–hǎo and ni3·hao3) it separates them
     if (!syllables.length) continue;
     let pieces;
     if (raw === "-") pieces = [{ text: word, py: null }];
