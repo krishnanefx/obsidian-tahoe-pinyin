@@ -110,6 +110,12 @@ const BUILT_IN = {
   数清: "shǔ qīng",
   数出: "shǔ chū",
   数秒: "shǔ miǎo",
+  // 吐 is tù (vomit) in these; pinyin-pro reads tǔ (spit, put out), which stays for 吐痰, 吐露 and 吐槽.
+  呕吐: "ǒu tù",
+  吐血: "tù xuè",
+  吐泻: "tù xiè",
+  吐奶: "tù nǎi",
+  上吐下泻: "shàng tù xià xiè",
 };
 
 // Surnames whose reading differs from the character's usual one, said before a title:
