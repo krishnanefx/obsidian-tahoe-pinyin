@@ -116,6 +116,10 @@ const BUILT_IN = {
   吐泻: "tù xiè",
   吐奶: "tù nǎi",
   上吐下泻: "shàng tù xià xiè",
+  // 逮捕 is dàibǔ (arrest); pinyin-pro reads the spoken dǎi, which stays for 逮住 and 逮着. 降服 is xiángfú (subdue).
+  逮捕: "dài bǔ",
+  逮捕令: "dài bǔ lìng",
+  降服: "xiáng fú",
 };
 
 // Surnames whose reading differs from the character's usual one, said before a title:
