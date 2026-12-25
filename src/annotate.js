@@ -120,6 +120,8 @@ const BUILT_IN = {
   逮捕: "dài bǔ",
   逮捕令: "dài bǔ lìng",
   降服: "xiáng fú",
+  // 莘 is shēn in 莘莘学子 and 莘县, but xīn in the Shanghai district Xīnzhuāng.
+  莘庄: "xīn zhuāng",
 };
 
 // Surnames whose reading differs from the character's usual one, said before a title:
