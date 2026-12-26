@@ -122,6 +122,12 @@ const BUILT_IN = {
   降服: "xiáng fú",
   // 莘 is shēn in 莘莘学子 and 莘县, but xīn in the Shanghai district Xīnzhuāng.
   莘庄: "xīn zhuāng",
+  // 还 is huán (give back) in these; pinyin-pro reads hái (still), which stays for 还是 and 还有.
+  还款: "huán kuǎn",
+  还钱: "huán qián",
+  还贷: "huán dài",
+  还书: "huán shū",
+  还给: "huán gěi",
 };
 
 // Surnames whose reading differs from the character's usual one, said before a title:
