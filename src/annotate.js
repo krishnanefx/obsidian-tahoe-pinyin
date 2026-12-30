@@ -128,6 +128,16 @@ const BUILT_IN = {
   还贷: "huán dài",
   还书: "huán shū",
   还给: "huán gěi",
+  // 场 is cháng for a spell of weather or an event that happens to you, chǎng for a match or a show (which stays).
+  一场雨: "yì cháng yǔ",
+  一场雪: "yì cháng xuě",
+  一场大雨: "yì cháng dà yǔ",
+  一场大雪: "yì cháng dà xuě",
+  一场病: "yì cháng bìng",
+  一场梦: "yì cháng mèng",
+  一场空: "yì cháng kōng",
+  // 色子 (dice) is shǎi zi; pinyin-pro reads sè zǐ.
+  色子: "shǎi zi",
 };
 
 // Surnames whose reading differs from the character's usual one, said before a title:
