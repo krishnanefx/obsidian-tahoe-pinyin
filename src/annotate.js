@@ -102,6 +102,15 @@ const BUILT_IN = {
   曾女士: "zēng nǚ shì",
   曾老师: "zēng lǎo shī",
   老曾: "lǎo zēng",
+  曾子: "zēng zǐ",
+  曾巩: "zēng gǒng",
+  曾国荃: "zēng guó quán",
+  // Surnames in well-known names that pinyin-pro reads by the character's usual sound: 华 is huà, 单 shàn, 解 xiè, 仇 qiú.
+  华罗庚: "huà luó gēng",
+  单田芳: "shàn tián fāng",
+  单县: "shàn xiàn",
+  解缙: "xiè jìn",
+  仇英: "qiú yīng",
   小曾: "xiǎo zēng",
   // 数 is shǔ when it means to count (CC-CEDICT: 数数 shǔ shù, 数清, 数出, 数秒); pinyin-pro reads
   // 数数 as shuò shuò (frequently) and the others as shù (number).
