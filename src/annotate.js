@@ -111,6 +111,12 @@ const BUILT_IN = {
   单县: "shàn xiàn",
   解缙: "xiè jìn",
   仇英: "qiú yīng",
+  // 卡 is qiǎ when something is stuck or checked (卡住, 卡在, 卡脖子), and 圈 is juàn for a pen where animals are kept (圈养, 圈舍).
+  卡住: "qiǎ zhù",
+  卡在: "qiǎ zài",
+  卡脖子: "qiǎ bó zi",
+  圈养: "juàn yǎng",
+  圈舍: "juàn shè",
   小曾: "xiǎo zēng",
   // 数 is shǔ when it means to count (CC-CEDICT: 数数 shǔ shù, 数清, 数出, 数秒); pinyin-pro reads
   // 数数 as shuò shuò (frequently) and the others as shù (number).
